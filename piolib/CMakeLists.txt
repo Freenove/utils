@@ -11,8 +11,6 @@ include(GNUInstallDirs)
 # that a local install does not put them on everyone's PATH
 option(PIOLIB_INSTALL_EXAMPLES "Install the piolib example programs" OFF)
 
-add_subdirectory(examples)
-
 add_compile_definitions(LIBRARY_BUILD=1)
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra")
@@ -27,7 +25,7 @@ endif ()
 
 add_library (pio piolib.c library_piochips.c pio_rp1.c)
 target_include_directories(pio PUBLIC include)
-set_target_properties(pio PROPERTIES SOVERSION 0)
+set_target_properties(pio PROPERTIES SOVERSION 0 POSITION_INDEPENDENT_CODE ON)
 
 set(INCLUDE_FILES
     "piolib.h"
@@ -54,3 +52,6 @@ foreach ( file ${INCLUDE_FILES} )
     get_filename_component( dir ${file} DIRECTORY )
     install( FILES "include/${file}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/piolib/${dir}" COMPONENT piolib)
 endforeach()
+
+# Configure examples after the local pio target exists.
+add_subdirectory(examples)

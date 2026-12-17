@@ -76,20 +76,24 @@ target_include_directories(rxsource PRIVATE ../include)
 target_link_libraries(rxsource pio)
 install_example(rxsource)
 
-add_executable(irqtest irqtest.c)
-target_include_directories(irqtest PRIVATE ../include ../../pinctrl)
-target_link_libraries(irqtest pio gpiolib)
-install_example(irqtest)
+# irqtest/irqtest2 need gpiolib from the top-level pinctrl project.
+# When building piolib alone (product setup), skip them.
+if (TARGET gpiolib)
+    add_executable(irqtest irqtest.c)
+    target_include_directories(irqtest PRIVATE ../include ../../pinctrl)
+    target_link_libraries(irqtest pio gpiolib)
+    install_example(irqtest)
+
+    add_executable(irqtest2 irqtest2.c)
+    target_include_directories(irqtest2 PRIVATE ../include ../../pinctrl)
+    target_link_libraries(irqtest2 pio gpiolib)
+    install_example(irqtest2)
+endif ()
 
 add_executable(irqhog irqhog.c)
 target_include_directories(irqhog PRIVATE ../include)
 target_link_libraries(irqhog pio)
 install_example(irqhog)
-
-add_executable(irqtest2 irqtest2.c)
-target_include_directories(irqtest2 PRIVATE ../include ../../pinctrl)
-target_link_libraries(irqtest2 pio gpiolib)
-install_example(irqtest2)
 
 add_executable(txsink txsink.c)
 target_include_directories(txsink PRIVATE ../include)
@@ -105,3 +109,26 @@ add_executable(mirror mirror.c)
 target_include_directories(mirror PRIVATE ../include)
 target_link_libraries(mirror pio)
 install_example(mirror)
+
+# Freenove product libraries
+find_package(Threads REQUIRED)
+
+add_library(freenove_ws2812_lib SHARED freenove_ws2812.c)
+target_include_directories(freenove_ws2812_lib PRIVATE ../include)
+target_link_libraries(freenove_ws2812_lib PUBLIC pio Threads::Threads)
+set_target_properties(freenove_ws2812_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+install(TARGETS freenove_ws2812_lib LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+
+add_executable(test_freenove_ws2812 test_freenove_ws2812.c)
+target_include_directories(test_freenove_ws2812 PRIVATE ../include)
+target_link_libraries(test_freenove_ws2812 PRIVATE freenove_ws2812_lib)
+
+add_library(freenove_pwm_lib SHARED freenove_pwm.c)
+target_include_directories(freenove_pwm_lib PRIVATE ../include)
+target_link_libraries(freenove_pwm_lib PUBLIC pio Threads::Threads)
+set_target_properties(freenove_pwm_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+install(TARGETS freenove_pwm_lib LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+
+add_executable(test_freenove_pwm test_freenove_pwm.c)
+target_include_directories(test_freenove_pwm PRIVATE ../include)
+target_link_libraries(test_freenove_pwm PRIVATE freenove_pwm_lib)

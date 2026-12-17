@@ -1,3 +1,38 @@
+# Description
+This repository is derived from [raspberrypi/utils](https://github.com/raspberrypi/utils), and further encapsulates the ws2812, pwm, and servo libraries based on this.
+
+****
+The specific modifications are as follows:
+1. Added `freenove_ws2812.h` and `freenove_ws2812.c` in `utils/piolib/examples` for the freenove_ws2812 library
+2. Added `freenove_pwm.h` and `freenove_pwm.c` in `utils/piolib/examples` for the freenove_pwm library
+3. Modified `CMakeLists.txt` in `utils/piolib/examples` to generate shared libraries and test files
+4. Added `setup.py` in `utils/python` to set up the Python environment, compile code and generate shared libraries
+5. Added `piolib_ws2812.py` in `utils/python` for the freenove_ws2812 library
+6. Added `piolib_pwm.py` in `utils/python` for the freenove_pwm library
+7. Added `piolib_servo.py` in `utils/python` for the freenove_servo library
+8. Added `ws2812_demo.py`, `pwm_demo.py` and `servo_demo.py` in `utils/python` to test the freenove_ws2812, freenove_pwm, and freenove_servo libraries
+
+# Usage
+1. Clone the repository: `cd ~ && git clone https://github.com/Freenove/utils.git`
+2. Install build tools, compile the code to generate shared libraries, and install the shared libraries to the Raspberry Pi 5 directory: `cd utils/python/ && sudo python setup.py`
+3. Test:
+* Navigate to the python directory: `cd ~/utils/python`
+* Test WS2812 LED driver: `python ws2812_demo.py`
+* Test PWM driver: `python pwm_demo.py`
+* Test servo driver: `python servo_demo.py`
+
+# How to customize Python libraries
+1. Enter the examples directory: `cd ~/utils/python/examples`
+2. Refer to the code in the directory and write your own code.
+3. Modify the `CMakeLists.txt` file and add your written code to the `CMakeLists.txt` file.
+4. Use cmake to create a build folder and load compilation files: `cmake -B build -S`
+5. Enter the build folder and compile: `cd build && make`
+6. Run the test file: `./xxx`
+7. Install the library to the shared folder: `sudo make install`. After executing this command, the `libxxx.so` file will be automatically installed to `/usr/local/lib/`.
+8. Enter the python directory: `cd ~/utils/python`
+9. Write code to call the shared library based on Python's `ctypes` module. You can refer to the `piolib_xxx.py` files for this step.
+10. Write test files and test: `python xxx_demo.py`. You can refer to the `xxx_demo.py` files for this step.
+
 # utils
 A collection of scripts and simple applications
 
@@ -38,7 +73,6 @@ A collection of scripts and simple applications
 * [vclog](vclog/) - A tool to get VideoCore 'assert' or 'msg' logs
     with optional -f to wait for new logs to arrive.
 * [vcmailbox](vcmailbox/) - A low-level tool giving access the VideoCore mailbox interface.
-
 
 **Build Instructions**
 
